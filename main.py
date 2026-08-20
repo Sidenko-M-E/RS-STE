@@ -1,4 +1,4 @@
-import os, sys, argparse, datetime,time
+import os, sys, argparse, datetime,time, re
 import importlib
 import numpy as np
 import torch, torchvision
@@ -12,7 +12,7 @@ from functools import partial
 
 from pytorch_lightning import seed_everything
 from pytorch_lightning.trainer import Trainer
-from pytorch_lightning.callbacks import Callback
+from pytorch_lightning.callbacks import Callback, LearningRateMonitor
 from pytorch_lightning.utilities.distributed import rank_zero_only
 from pytorch_lightning.utilities import rank_zero_info
 from PIL import Image
@@ -193,7 +193,7 @@ class ImageLogger(Callback):
                 global_step,
                 current_epoch,
                 batch_idx,
-                ",".join(rec1)+"|"+",".join(rec2))
+                re.sub(r'[<>:"/\\|?*]', "_", ",".join(rec1) + "-" + ",".join(rec2))[:60])
             path = os.path.join(root, filename)
             os.makedirs(os.path.split(path)[0], exist_ok=True)
             Image.fromarray(grid).save(path)
