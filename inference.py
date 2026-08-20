@@ -1,9 +1,5 @@
 import os
 import torch
-import importlib
-import argparse
-import albumentations
-import math
 import numpy as np
 from omegaconf import OmegaConf
 from torch.utils.data import DataLoader
@@ -11,7 +7,7 @@ from tqdm import tqdm
 from PIL import Image
 from datetime import datetime
 from data.dataset import InferenceDataset
-from main import instantiate_from_config, get_parser, get_obj_from_str
+from main import instantiate_from_config, get_parser
 
 def crop_and_resize(x, size, ori_size, k):
     img = x.detach().cpu()
@@ -24,9 +20,11 @@ def crop_and_resize(x, size, ori_size, k):
 
 def main(args):
     decoder_config = OmegaConf.load(args.vqgan_config)
+    decoder_config.model.params.ckpt_path = None
     config = OmegaConf.load(args.transformer_config)
     config.model.params.decoder_config = decoder_config.model
     config.model.params.ckpt_path = args.resume
+    config.model.params.perceptual_pretrained = False
     model = instantiate_from_config(config.model).to('cuda')
     model.eval()
 

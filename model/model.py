@@ -11,9 +11,9 @@ def disable_train(self, mode=True):
     return self
 
 class PerceptualLoss(nn.Module):
-    def __init__(self, layers=None):
+    def __init__(self, layers=None, pretrained=True):
         super(PerceptualLoss, self).__init__()
-        vgg = models.vgg16(pretrained=True).features
+        vgg = models.vgg16(pretrained=pretrained).features
         self.layers = layers if layers else [3, 8, 15, 22]  # Default layers to use for perceptual loss
         self.vgg = nn.Sequential(*[vgg[i] for i in range(max(self.layers) + 1)])
         for param in self.vgg.parameters():
@@ -44,6 +44,7 @@ class RSSTE(pl.LightningModule):
                  max_text_len = 32,
                  n_embd = 384,
                  training_mode='synth_pair',
+                 perceptual_pretrained=True,
                  ):
         super().__init__()
         self.training_mode = training_mode
@@ -53,7 +54,7 @@ class RSSTE(pl.LightningModule):
         self.masked_img_imbd = nn.Embedding(1, n_embd)
         self.str_converter = StrLabelConverter(alphabet, max_text_len, 0)
         self.str_embd = nn.Embedding(len(self.str_converter.alphabet) + 1, n_embd)
-        self.perceptual_loss_fn = PerceptualLoss()
+        self.perceptual_loss_fn = PerceptualLoss(pretrained=perceptual_pretrained)
         self.init_decoder_from_config(decoder_config)
         self.init_transformer_from_config(transformer_config, ckpt_path)
     
