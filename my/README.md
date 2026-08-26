@@ -15,8 +15,8 @@ python my/inference/make_table.py
 |---|---|
 | `prepare.py` | txt вида `имя.png ТЕКСТ` → `.pkl` для `inference.py` |
 | `make_table.py` | таблица «оригинал / что видит модель / промпт / результат» → `table.png`; несколько прогонов сравниваются так: `make_table.py out_a out_b` |
-| `images/`, `targets.txt` | 11 тестовых кропов и промпты к ним |
-| `targets_ru.txt` | кириллические промпты |
+| `images/`, `targets.txt` | пример: одна картинка и промпт к ней — сюда же кладутся свои |
+| `targets_ru.txt` | то же с кириллическим промптом |
 
 ## training/ — обучение под русский
 
