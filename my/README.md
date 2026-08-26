@@ -1,7 +1,21 @@
 # Рабочая папка
 
-Всё запускается из корня репозитория, в окружении conda `rsste`.
-Перед запуском: `$env:KMP_DUPLICATE_LIB_OK="TRUE"`.
+## Окружение
+
+```
+conda create -n rsste python=3.8 -y
+conda activate rsste
+pip install torch==1.12.1+cu113 torchvision==0.13.1+cu113 --extra-index-url https://download.pytorch.org/whl/cu113
+pip install -r requirements.txt
+```
+
+Если при запуске появляется `OMP: Error #15`, помогает переменная окружения
+`KMP_DUPLICATE_LIB_OK=TRUE`.
+
+Обучению нужен VGG16 для perceptual loss. Если `torch.hub` его не скачает, файл лежит здесь:
+https://download.pytorch.org/models/vgg16-397923af.pth
+
+Все команды ниже запускаются из корня репозитория.
 
 ## inference/ — прогон готовой модели
 
@@ -11,35 +25,26 @@ python inference.py --resume weights/model.pth --inference_anno my/inference/out
 python my/inference/make_table.py
 ```
 
-| Файл | Что делает |
-|---|---|
-| `prepare.py` | txt вида `имя.png ТЕКСТ` → `.pkl` для `inference.py` |
-| `make_table.py` | таблица «оригинал / что видит модель / промпт / результат» → `table.png`; несколько прогонов сравниваются так: `make_table.py out_a out_b` |
-| `images/`, `targets.txt` | пример: одна картинка и промпт к ней — сюда же кладутся свои |
-| `targets_ru.txt` | то же с кириллическим промптом |
+`prepare.py` превращает список вида `имя.png ТЕКСТ` в аннотацию для `inference.py`.
+`make_table.py` собирает `table.png` с результатами; несколько прогонов сравниваются так:
+`make_table.py out_a out_b`.
+
+В `images/` лежит один пример, свои картинки кладутся туда же.
 
 ## training/ — обучение под русский
 
-Порядок с нуля:
-
 ```
-python my/training/make_vae_ckpt.py         # weights/vae.ckpt из model.pth (декодер для обучения)
-python my/training/make_ru_alphabet.py      # data/alphabet/ru.txt, 109 символов
-python my/training/patch_checkpoint_ru.py   # weights/model_ru_init.pth — стартовые веса
-python my/training/prepare_synth.py --data <папка с парами> \
-    --train data/annotation/ru_train.pkl --val data/annotation/ru_test.pkl
+python my/training/prepare_ru.py
+python my/training/prepare_synth.py <папка с парами>
 python main.py --name ru_stage2 --transformer_config configs/synth_pair_ru.yaml \
     --resume weights/model_ru_init.pth --accelerator dp --gpus "0,"
 ```
 
-Парные данные делает отдельный проект — форк SRNet-Datagen, генератора авторов статьи.
+`prepare_ru.py` делает из `weights/model.pth` три файла: алфавит `data/alphabet/ru.txt`,
+декодер `weights/vae.ckpt` (его отдельно грузит конфиг обучения) и стартовые веса
+`weights/model_ru_init.pth` с переставленным на кириллицу словарём.
 
-| Файл | Что делает |
-|---|---|
-| `make_vae_ckpt.py` | вытаскивает декодер из `model.pth` — качать `vae.ckpt` не нужно |
-| `make_ru_alphabet.py` | собирает алфавит: 43 не-буквенных ASCII + 66 кириллических |
-| `patch_checkpoint_ru.py` | переносит словарь с латиницы на кириллицу, омоглифы копируются |
-| `prepare_synth.py` | пары `(i_s, t_f)` + метки → аннотации `synth_pair` |
-| `test_cyrillic_ae.py` | проверка, что замороженный декодер тянет кириллицу → `ae_cyrillic.png` |
+`prepare_synth.py` собирает аннотации из пар, которые выдаёт
+[форк SRNet-Datagen](https://github.com/Sidenko-M-E/SRNet-Datagen/tree/ru).
 
-Что и почему меняется при смене языка — в [RU_MIGRATION.md](RU_MIGRATION.md).
+Что именно в модели зависит от языка — в [RU_MIGRATION.md](RU_MIGRATION.md).

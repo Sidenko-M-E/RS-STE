@@ -1,51 +1,32 @@
-"""Собирает аннотации для synth_pair из папки с парами (i_s / t_f + i_s.txt / i_t.txt).
+"""Собирает аннотации для synth_pair из пар, которые выдаёт SRNet-Datagen.
 
-    python my/training/prepare_synth.py --data data/en_pairs \
-        --train data/annotation/train_annotations.pkl --val data/annotation/test_annotations.pkl
+    python my/training/prepare_synth.py <папка с парами>
+
+В папке ожидаются i_s/, t_f/ и метки i_s.txt, i_t.txt в формате "имя.png ТЕКСТ".
 """
-import argparse
 import os
 import pickle
+import sys
+
+data = sys.argv[1].rstrip("/\\")
+TRAIN, VAL, VAL_SIZE = "data/annotation/ru_train.pkl", "data/annotation/ru_test.pkl", 2000
 
 
-def read_labels(path):
-    labels = {}
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                name, text = line.split(None, 1)
-                labels[name] = text
-    return labels
+def read_labels(name):
+    lines = open(f"{data}/{name}", encoding="utf-8").read().splitlines()
+    return dict(line.split(None, 1) for line in lines if line.strip())
 
 
-ap = argparse.ArgumentParser()
-ap.add_argument("--data", default="data/en_pairs")
-ap.add_argument("--train", default="data/annotation/train_annotations.pkl")
-ap.add_argument("--val", default="data/annotation/test_annotations.pkl")
-ap.add_argument("--val_size", type=int, default=100)
-args = ap.parse_args()
-
-src = read_labels(os.path.join(args.data, "i_s.txt"))
-tgt = read_labels(os.path.join(args.data, "i_t.txt"))
+src, tgt = read_labels("i_s.txt"), read_labels("i_t.txt")
 names = sorted(n for n in src if n in tgt
-               and os.path.exists(os.path.join(args.data, "i_s", n))
-               and os.path.exists(os.path.join(args.data, "t_f", n)))
+               and os.path.exists(f"{data}/i_s/{n}") and os.path.exists(f"{data}/t_f/{n}"))
 print(f"пар найдено: {len(names)}")
 
-
-def dump(subset, path):
-    data = {"image1_paths": [], "image2_paths": [], "image1_rec": [], "image2_rec": []}
-    for n in subset:
-        data["image1_paths"].append(f"{args.data}/i_s/{n}")
-        data["image2_paths"].append(f"{args.data}/t_f/{n}")
-        data["image1_rec"].append(src[n])
-        data["image2_rec"].append(tgt[n])
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+os.makedirs(os.path.dirname(TRAIN), exist_ok=True)
+for path, subset in ((TRAIN, names[:-VAL_SIZE]), (VAL, names[-VAL_SIZE:])):
     with open(path, "wb") as f:
-        pickle.dump(data, f)
+        pickle.dump({"image1_paths": [f"{data}/i_s/{n}" for n in subset],
+                     "image2_paths": [f"{data}/t_f/{n}" for n in subset],
+                     "image1_rec": [src[n] for n in subset],
+                     "image2_rec": [tgt[n] for n in subset]}, f)
     print(f"{len(subset)} -> {path}")
-
-
-dump(names[:-args.val_size], args.train)
-dump(names[-args.val_size:], args.val)

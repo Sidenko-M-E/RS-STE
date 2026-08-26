@@ -2,7 +2,7 @@
 
     python my/inference/make_table.py                                  # out_images по targets.txt
     python my/inference/make_table.py out_a out_b                      # сравнить два прогона
-    python my/inference/make_table.py targets_ru.txt out_ru out_ru_90k # другой файл промптов
+    python my/inference/make_table.py my_prompts.txt out_a out_b       # другой файл промптов
 """
 import os
 import sys
