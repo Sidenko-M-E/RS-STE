@@ -14,8 +14,7 @@ python my/inference/make_table.py
 | Файл | Что делает |
 |---|---|
 | `prepare.py` | txt вида `имя.png ТЕКСТ` → `.pkl` для `inference.py` |
-| `make_table.py` | таблица «оригинал / что видит модель / промпт / результат» → `table.png` |
-| `compare_runs.py` | та же таблица, но сравнивает несколько прогонов: `compare_runs.py out_a out_b` |
+| `make_table.py` | таблица «оригинал / что видит модель / промпт / результат» → `table.png`; несколько прогонов сравниваются так: `make_table.py out_a out_b` |
 | `images/`, `targets.txt` | 11 тестовых кропов и промпты к ним |
 | `targets_ru.txt` | кириллические промпты |
 
