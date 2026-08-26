@@ -5,7 +5,6 @@ import pytorch_lightning as pl
 from .utils import StrLabelConverter
 from torchvision import models
 from main import instantiate_from_config
-import functools
 
 def disable_train(self, mode=True):
     return self

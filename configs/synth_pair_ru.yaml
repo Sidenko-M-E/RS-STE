@@ -1,0 +1,34 @@
+model:
+  base_learning_rate: 4.5e-06
+  target: model.model.RSSTE
+  params:
+    transformer_config:
+      target: model.minGPT.GPT
+      params:
+        vocab_size: 110 # 109 символов ru.txt + паддинг
+        block_size: 577 # (((8x32=256)+32) = 288) x 2 + 1 = 577
+        n_layer: 12
+        n_head: 6
+        n_embd: 384
+    n_embd: 384
+    alphabet:  data/alphabet/ru.txt
+    max_text_len: 32
+
+data:
+  target: main.DataModuleFromConfig
+  params:
+    batch_size: 8
+    num_workers: 8
+    train:
+      target: data.dataset.TrainingDataset
+      params:
+        annotation_file:
+          - data/annotation/ru_train.pkl
+        data_proportion:
+          - 1
+        size: 32
+    validation:
+      target: data.dataset.InferenceDataset
+      params:
+        annotation_file: data/annotation/ru_test.pkl
+        size: 32

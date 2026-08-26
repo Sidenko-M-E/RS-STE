@@ -10,3 +10,10 @@ data/annotation/*.pkl
 **/__pycache__/
 *.pyc
 .claude
+# результаты прогонов и локальные датасеты
+train_*.log
+my/inference/out_*
+my/inference/*.png
+data/en_pairs/
+data/ru_pairs/
+dataset/

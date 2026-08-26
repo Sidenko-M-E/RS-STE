@@ -1,12 +1,12 @@
 """Проверяет, способен ли автоэнкодер из model.pth пережать кириллицу.
 
 Рендерит слова в 32x128, гоняет через vqgan.encoder -> vqgan.decoder
-(веса из weights/vae.ckpt) и складывает сравнение в my/ae_cyrillic.png.
+(веса из weights/vae.ckpt) и складывает сравнение в my/training/ae_cyrillic.png.
 """
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import numpy as np
 import torch
@@ -59,5 +59,5 @@ grid = Image.new("RGB", (W * 2 * S, H * len(rows) * S), "white")
 for i, (_, src, out) in enumerate(rows):
     grid.paste(src.resize((W * S, H * S), Image.NEAREST), (0, i * H * S))
     grid.paste(out.resize((W * S, H * S), Image.NEAREST), (W * S, i * H * S))
-grid.save("my/ae_cyrillic.png")
-print("-> my/ae_cyrillic.png (слева оригинал, справа реконструкция)")
+grid.save("my/training/ae_cyrillic.png")
+print("-> my/training/ae_cyrillic.png (слева оригинал, справа реконструкция)")
